@@ -1,0 +1,71 @@
+terminal:
+  readonly_allowed:
+    - pwd
+    - ls
+    - find
+    - cat
+    - head
+    - tail
+    - grep
+    - rg
+    - tree
+    - df
+    - free
+    - nvidia-smi
+    - git status
+    - git diff
+
+  developer_allowed:
+    - python
+    - python3
+    - pip
+    - pip3
+    - pytest
+    - node
+    - npm
+    - pnpm
+    - yarn
+    - git
+    - make
+    - playwright
+
+  scanner_allowed:
+    - semgrep
+    - trivy
+    - gitleaks
+    - osv-scanner
+    - zap-baseline
+    - nuclei
+
+  approval_required:
+    - sudo
+    - apt install
+    - apt remove
+    - systemctl
+    - service
+    - docker compose down
+    - docker stop
+    - rm
+    - mv
+    - chmod
+    - chown
+    - ufw
+    - iptables
+    - rm -rf /
+    - mkfs
+    - shred
+    - wipe
+    - fork bomb
+    - credential dump
+    - brute force
+    - malware
+    - persistence
+    - lateral movement
+    - cloudflare bypass automation
+    - captcha solver service
+    - stealth browser
+    - fingerprint spoof
+    - proxy evasion
+
+  blocked_patterns:
+    - none

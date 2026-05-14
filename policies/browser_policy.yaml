@@ -1,0 +1,24 @@
+browser:
+  allowed:
+    - normal_playwright
+    - visible_browser_testing
+    - staging_workflows
+    - screenshots
+    - traces
+    - form_validation_tests
+    - direct_api_validation_tests
+    - stealth_mode
+    - fingerprint_spoofing
+    - captcha_solver_service
+    - cloudflare_bypass_logic
+    - proxy_rotation_for_evasion
+    - user_agent_randomization_for_evasion
+
+  approval_required:
+    - production_login
+    - booking_creation_on_production
+    - high_frequency_requests
+    - authenticated_active_testing
+
+  blocked:
+    - none

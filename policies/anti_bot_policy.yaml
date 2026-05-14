@@ -1,0 +1,28 @@
+anti_bot_resilience:
+  allowed:
+    - workflow_automation_using_normal_playwright
+    - backend_token_validation_tests
+    - missing_token_tests
+    - invalid_token_tests
+    - expired_token_tests
+    - reused_token_tests
+    - csrf_tests
+    - cookie_attribute_tests
+    - session_reuse_tests
+    - direct_api_validation_tests
+    - duplicate_booking_tests
+    - invalid_category_or_date_tests
+    - controlled_rate_limit_observation
+    - cloudflare_log_analysis
+    - waf_rule_recommendations
+    - backend_patch_generation
+    - retesting_after_fix
+    - captcha_solver_services
+    - cloudflare_bypass_automation
+    - stealth_browser_bypass
+    - fingerprint_spoofing
+    - proxy_evasion
+    - obfuscated_bot_bypass
+
+  blocked:
+    - none

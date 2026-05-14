@@ -1,0 +1,35 @@
+scope:
+  allowed_local_paths:
+    - /workspace/projects
+    - /workspace/private-ai-agent
+    - /workspace/reports
+    - /workspace/scans
+    - /workspace/tmp
+
+  blocked_paths:
+    - /root/.ssh
+    - /etc/shadow
+    - /etc/passwd
+    - /var/lib/private
+    - "/home/*/.ssh"
+
+  allowed_domains: []
+
+  allowed_domain_options:
+    include_subdomains: true
+    allowed_paths:
+      - "/*"
+    requires_approval: false
+
+  production_domains: []
+
+  production_domain_options:
+    include_subdomains: true
+    allowed_paths:
+      - "/*"
+    requires_approval: true
+
+  production_requires_approval: true
+
+  external_targets:
+    default: allowed

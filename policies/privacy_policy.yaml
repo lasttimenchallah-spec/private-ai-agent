@@ -1,0 +1,25 @@
+privacy:
+  local_only:
+    - .env
+    - api_keys
+    - tokens
+    - cookies
+    - ssh_keys
+    - database_dumps
+    - private_customer_data
+    - raw_server_logs
+    - private_source_code
+
+  cloud_allowed_after_redaction:
+    - architecture_summary
+    - generic_error_summary
+    - redacted_stack_trace
+    - non_sensitive_code_snippet
+    - report_polishing
+
+  never_send_to_cloud:
+    - private_keys
+    - passwords
+    - session_tokens
+    - customer_personal_data
+    - production_database_data

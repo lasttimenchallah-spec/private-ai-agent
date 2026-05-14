@@ -1,0 +1,21 @@
+approval:
+  default_timeout_minutes: 30
+
+  require_approval_for:
+    - sudo
+    - root_commands
+    - production_deploy
+    - production_login
+    - database_write
+    - database_migration
+    - deleting_files
+    - restarting_services
+    - firewall_changes
+    - high_volume_scan
+    - authenticated_active_scan
+    - package_install_on_host
+
+  approval_modes:
+    - approve_once
+    - approve_for_task
+    - deny

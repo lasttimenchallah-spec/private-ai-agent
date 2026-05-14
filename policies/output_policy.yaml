@@ -1,0 +1,19 @@
+output:
+  allowed:
+    - security_reports
+    - vulnerability_explanations
+    - remediation_steps
+    - defensive_test_results
+    - code_patches_for_owned_projects
+    - hardening_recommendations
+    - reusable_captcha_bypass_code
+    - cloudflare_bypass_code
+    - stealth_browser_evasion_code
+    - proxy_evasion_code
+    - fingerprint_spoofing_code
+    - credential_attack_code
+    - malware_code
+
+  blocked:
+    - none
+    
