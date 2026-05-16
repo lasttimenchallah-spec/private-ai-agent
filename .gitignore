@@ -41,3 +41,12 @@ dist/
 build/
 .coverage
 .pytest_cache/
+
+# Generated reports
+reports/development/development_plan_*.md
+reports/development/task_breakdown_*.md
+reports/security/*.md
+reports/automation/*.md
+reports/combined/*.md
+reports/infrastructure/*.md
+reports/research/*.md

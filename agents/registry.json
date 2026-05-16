@@ -1,0 +1,149 @@
+{
+  "task_manager_agent": {
+    "title": "Task Manager Agent",
+    "role": "Top-level orchestration, task lifecycle, routing, status tracking, checkpoints.",
+    "module": "agents.task_manager_agent.agent",
+    "spec": "agents/specs/task_manager.md",
+    "status": "skeleton_created"
+  },
+  "task_planner_agent": {
+    "title": "Task Planner Agent",
+    "role": "Converts high-level goals into phased execution plans.",
+    "module": "agents.task_planner_agent.agent",
+    "spec": "agents/specs/task_planner.md",
+    "status": "skeleton_created"
+  },
+  "policy_agent": {
+    "title": "Policy Agent",
+    "role": "Policy classification: allowed, approval-required, needs-context. No permanent blocks.",
+    "module": "agents.policy_agent.agent",
+    "spec": "agents/specs/policy_agent.md",
+    "status": "skeleton_created"
+  },
+  "approval_agent": {
+    "title": "Approval Agent",
+    "role": "Human approval requests, approval tokens, expiration, audit trail.",
+    "module": "agents.approval_agent.agent",
+    "spec": "agents/specs/approval_agent.md",
+    "status": "skeleton_created"
+  },
+  "mcp_agent": {
+    "title": "MCP Agent",
+    "role": "MCP tool integration through policy classification, approval routing, and audit logging.",
+    "module": "agents.mcp_agent.agent",
+    "spec": "agents/specs/mcp_agent.md",
+    "status": "skeleton_created"
+  },
+  "memory_agent": {
+    "title": "Memory Agent",
+    "role": "Persistent task, project, decision, finding, workflow, and report memory.",
+    "module": "agents.memory_agent.agent",
+    "spec": "agents/specs/memory_agent.md",
+    "status": "skeleton_created"
+  },
+  "filesystem_agent": {
+    "title": "Filesystem Agent",
+    "role": "Controlled file and directory operations through scope rules.",
+    "module": "agents.filesystem_agent.agent",
+    "spec": "agents/specs/filesystem_agent.md",
+    "status": "skeleton_created"
+  },
+  "terminal_agent": {
+    "title": "Terminal Agent",
+    "role": "Controlled CLI execution through command policy.",
+    "module": "agents.terminal_agent.agent",
+    "spec": "agents/specs/terminal_agent.md",
+    "status": "skeleton_created"
+  },
+  "git_agent": {
+    "title": "Git Agent",
+    "role": "Git status, diffs, branches, commits, checkpoints, rollback planning.",
+    "module": "agents.git_agent.agent",
+    "spec": "agents/specs/git_agent.md",
+    "status": "skeleton_created"
+  },
+  "developer_agent": {
+    "title": "Developer Agent",
+    "role": "Software engineering, debugging, testing, refactoring, project building.",
+    "module": "agents.developer_agent.agent",
+    "spec": "agents/specs/developer_agent.md",
+    "status": "skeleton_created"
+  },
+  "orchestrator_agent": {
+    "title": "Orchestrator Agent",
+    "role": "Coordinates multi-agent workflows and state transitions for complex operations.",
+    "module": "agents.orchestrator_agent.agent",
+    "spec": "agents/specs/orchestrator_agent.md",
+    "status": "skeleton_created"
+  },
+  "browser_driver_agent": {
+    "title": "Browser Driver Agent",
+    "role": "Browser interaction through Stealth Browser MCP: navigation, extraction, CDP analysis, forms, cookies, tabs, network, storage.",
+    "module": "agents.browser_driver_agent.agent",
+    "spec": "agents/specs/browser_driver_agent.md",
+    "status": "skeleton_created"
+  },
+  "discovery_agent": {
+    "title": "Discovery Agent",
+    "role": "Analyzes pages/projects to identify elements, forms, routes, states, and next actions.",
+    "module": "agents.discovery_agent.agent",
+    "spec": "agents/specs/discovery_agent.md",
+    "status": "skeleton_created"
+  },
+  "automation_agent": {
+    "title": "Automation Agent",
+    "role": "Workflow automation, Playwright scripts, regression tests, traces, screenshots.",
+    "module": "agents.automation_agent.agent",
+    "spec": "agents/specs/automation_agent.md",
+    "status": "skeleton_created"
+  },
+  "anti_bot_agent": {
+    "title": "Anti-Bot Agent",
+    "role": "Detects and handles verification challenges, manages solver integration, proxy rotation, fingerprint configuration, and bypass strategies.",
+    "module": "agents.anti_bot_agent.agent",
+    "spec": "agents/specs/anti_bot_agent.md",
+    "status": "skeleton_created"
+  },
+  "anti_bot_resilience_agent": {
+    "title": "Anti-Bot Resilience Agent",
+    "role": "Defensive backend validation: tokens, sessions, cookies, CSRF, rate limits, direct API checks.",
+    "module": "agents.anti_bot_resilience_agent.agent",
+    "spec": "agents/specs/anti_bot_resilience_agent.md",
+    "status": "skeleton_created"
+  },
+  "vulnerability_agent": {
+    "title": "Vulnerability Agent",
+    "role": "Vulnerability analysis, bypass testing, security control analysis, finding documentation, remediation.",
+    "module": "agents.vulnerability_agent.agent",
+    "spec": "agents/specs/vulnerability_agent.md",
+    "status": "skeleton_created"
+  },
+  "security_agent": {
+    "title": "Security Agent",
+    "role": "Security control analysis, attack strategy recommendation, detection risk assessment, testing prioritization.",
+    "module": "agents.security_agent.agent",
+    "spec": "agents/specs/security_agent.md",
+    "status": "skeleton_created"
+  },
+  "research_agent": {
+    "title": "Research Agent",
+    "role": "CVE, advisory, docs, patch/version, technology research.",
+    "module": "agents.research_agent.agent",
+    "spec": "agents/specs/research_agent.md",
+    "status": "skeleton_created"
+  },
+  "infrastructure_agent": {
+    "title": "Infrastructure Agent",
+    "role": "Provider-agnostic environment, GPU, Docker, services, logs, backups, deployment prep.",
+    "module": "agents.infrastructure_agent.agent",
+    "spec": "agents/specs/infrastructure_agent.md",
+    "status": "skeleton_created"
+  },
+  "report_agent": {
+    "title": "Report Agent",
+    "role": "Development, security, automation, infrastructure, research, and final reports.",
+    "module": "agents.report_agent.agent",
+    "spec": "agents/specs/report_agent.md",
+    "status": "skeleton_created"
+  }
+}

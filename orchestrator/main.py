@@ -4,11 +4,13 @@ import argparse
 from pathlib import Path
 
 from agents.developer_agent.project_mapper import ProjectMapper
+from agents.developer_agent.agent import DeveloperAgent
 from tools.filesystem.fs_tool import FileSystemTool
 from tools.git.git_tool import GitTool
 from tools.llm.ollama_client import OllamaClient
 from tools.memory.sqlite_memory import SQLiteMemory
 from tools.terminal.executor import TerminalTool
+from orchestrator.task_planner import TaskPlanner
 
 
 AGENT_HOME = Path("/workspace/private-ai-agent")
@@ -21,7 +23,9 @@ class AgentCLI:
         self.memory = SQLiteMemory()
         self.llm = OllamaClient()
         self.mapper = ProjectMapper()
+        self.developer = DeveloperAgent()
         self.git = GitTool()
+        self.task_planner = TaskPlanner()
 
     def status(self) -> None:
         print("=== PRIVATE AI AGENT STATUS ===")
@@ -153,6 +157,32 @@ class AgentCLI:
         if task_id:
             self.memory.complete_task(task_id)
 
+
+    def developer_plan(self, project_path: str, task: str) -> None:
+        result = self.developer.create_development_plan(
+            project_path=project_path,
+            task=task,
+        )
+
+        print()
+        print("=== DEVELOPER PLAN RESULT ===")
+        print(f"Status: {result.status}")
+        print(f"Reason: {result.reason}")
+        print(f"Report: {result.report_path}")
+
+
+    def task_plan(self, project_path: str, task: str) -> None:
+        result = self.task_planner.create_task_breakdown(
+            project_path=project_path,
+            task=task,
+        )
+
+        print()
+        print("=== TASK PLAN RESULT ===")
+        print(f"Status: {result.status}")
+        print(f"Reason: {result.reason}")
+        print(f"Report: {result.report_path}")
+
     def git_status(self, repo: str) -> None:
         self._print_git_result(self.git.status(repo))
 
@@ -221,6 +251,16 @@ def build_parser() -> argparse.ArgumentParser:
     cmd_ask = sub.add_parser("ask", help="Ask the local Ollama model")
     cmd_ask.add_argument("prompt")
 
+
+    cmd_dev_plan = sub.add_parser("dev-plan", help="Create a structured developer plan")
+    cmd_dev_plan.add_argument("--project", required=True)
+    cmd_dev_plan.add_argument("--task", required=True)
+
+
+    cmd_task_plan = sub.add_parser("task-plan", help="Create a structured task breakdown")
+    cmd_task_plan.add_argument("--project", required=True)
+    cmd_task_plan.add_argument("--task", required=True)
+
     cmd_git_status = sub.add_parser("git-status", help="Show git status")
     cmd_git_status.add_argument("--repo", default="/workspace/private-ai-agent")
 
@@ -258,6 +298,10 @@ def main() -> None:
         cli.write_file(args.path, args.content)
     elif args.mode == "ask":
         cli.ask(args.prompt)
+    elif args.mode == "dev-plan":
+        cli.developer_plan(args.project, args.task)
+    elif args.mode == "task-plan":
+        cli.task_plan(args.project, args.task)
     elif args.mode == "git-status":
         cli.git_status(args.repo)
     elif args.mode == "git-diff":
