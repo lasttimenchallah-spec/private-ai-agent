@@ -58,3 +58,4 @@ workflows/registry.json
 # Runtime workflow records
 workflows/generated/*.json
 workflows/registry.json
+reports/combined/execution_loop_*.json
