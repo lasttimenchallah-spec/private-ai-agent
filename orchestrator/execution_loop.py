@@ -12,6 +12,7 @@ from typing import Any
 
 from orchestrator.model_router import ModelRouter
 from orchestrator.policy_engine import PolicyEngine
+from orchestrator.subtask_manager import SubtaskManager
 from orchestrator.task_planner import TaskPlanner
 from orchestrator.workflow_registry import WorkflowRegistry
 from tools.git.git_tool import GitTool
@@ -107,6 +108,11 @@ class ExecutionResult:
 
     steps: list[ExecutionStep]
 
+    subtask_plan_id: str | None = None
+    task_graph_id: str | None = None
+    root_task_id: str | None = None
+    ready_node_ids: list[str] = field(default_factory=list)
+
     reports: list[str] = field(default_factory=list)
     files_touched: list[str] = field(default_factory=list)
 
@@ -157,6 +163,7 @@ class SafeExecutionLoop:
         self.git = GitTool()
         self.memory = SQLiteMemory()
         self.task_planner = TaskPlanner()
+        self.subtask_manager = SubtaskManager()
 
     def _step(
         self,
@@ -259,6 +266,12 @@ class SafeExecutionLoop:
         status: str,
         reason: str,
         steps: list[ExecutionStep],
+        subtask_plan_id: str | None = None,
+        task_graph_id: str | None = None,
+        root_task_id: str | None = None,
+        ready_node_ids: list[str] | None = None,
+        future_subtask_ids: list[str] | None = None,
+        future_task_graph: dict[str, Any] | None = None,
     ) -> ExecutionResult:
         """
         Build final result, save report, update workflow, and log.
@@ -279,12 +292,16 @@ class SafeExecutionLoop:
             model_route=model_route,
             planner_report_path=planner_report_path,
             steps=steps,
+            subtask_plan_id=subtask_plan_id,
+            task_graph_id=task_graph_id,
+            root_task_id=root_task_id,
+            ready_node_ids=list(ready_node_ids or []),
             reports=list(reports),
             files_touched=[],
-            future_subtask_ids=[],
+            future_subtask_ids=list(future_subtask_ids or []),
             future_pointer_records=[],
             future_context_chunks=[],
-            future_task_graph={},
+            future_task_graph=dict(future_task_graph or {}),
             validation_status="not_run",
             continuation={
                 "can_continue": status in {"planned", "failed", "blocked"},
@@ -338,6 +355,13 @@ class SafeExecutionLoop:
         task_id: str | None = None
         model_route_data: dict[str, Any] | None = None
         planner_report_path: str | None = None
+        subtask_plan_id: str | None = None
+        task_graph_id: str | None = None
+        root_task_id: str | None = None
+        ready_node_ids: list[str] = []
+        future_subtask_ids: list[str] = []
+        future_task_graph: dict[str, Any] = {}
+        subtask_creation_failed = False
         report_paths: list[str] = []
 
         try:
@@ -520,9 +544,94 @@ class SafeExecutionLoop:
                 self.workflow_registry.add_report(workflow, planner_result.report_path)
                 self._append_report(report_paths, planner_result.report_path)
 
+            if planner_result.status == "success":
+                try:
+                    subtask_plan = self.subtask_manager.create_initial_plan(
+                        workflow_id=workflow.workflow_id,
+                        project_path=project_path,
+                        task=task,
+                        task_breakdown_report_path=planner_report_path,
+                        strategy="manual_structured",
+                    )
+
+                    task_graph = self.subtask_manager.create_graph_from_plan(
+                        plan=subtask_plan,
+                        project_path=project_path,
+                    )
+
+                    plan_summary = self.subtask_manager.summarize_plan(subtask_plan)
+                    graph_summary = self.subtask_manager.task_graph.summarize_graph(task_graph)
+                    ready_nodes = self.subtask_manager.task_graph.get_ready_nodes(task_graph)
+
+                    subtask_plan_id = subtask_plan.plan_id
+                    task_graph_id = task_graph.graph_id
+                    root_task_id = task_graph.root_task_id
+                    ready_node_ids = [node.node_id for node in ready_nodes]
+                    future_subtask_ids = [
+                        node.node_id
+                        for node in task_graph.nodes.values()
+                        if node.task_type != "root_task"
+                    ]
+                    future_task_graph = graph_summary
+
+                    self._step(
+                        steps,
+                        name="subtask_plan_create",
+                        status="success",
+                        reason="Subtask plan and task graph created.",
+                        data={
+                            "plan_id": subtask_plan_id,
+                            "graph_id": task_graph_id,
+                            "root_task_id": root_task_id,
+                            "subtask_count": len(subtask_plan.subtasks),
+                            "ready_node_ids": ready_node_ids,
+                            "subtask_node_ids": future_subtask_ids,
+                            "plan_summary": plan_summary,
+                            "graph_summary": graph_summary,
+                        },
+                    )
+
+                    self.workflow_registry.add_event(
+                        workflow=workflow,
+                        event_type="subtask_plan_created",
+                        agent="subtask_manager",
+                        status="success",
+                        summary="Subtask plan and task graph created in planning-only mode.",
+                        data={
+                            "plan_id": subtask_plan_id,
+                            "graph_id": task_graph_id,
+                            "root_task_id": root_task_id,
+                            "subtask_count": len(subtask_plan.subtasks),
+                            "ready_node_ids": ready_node_ids,
+                        },
+                    )
+
+                except Exception as exc:
+                    subtask_creation_failed = True
+
+                    self._step(
+                        steps,
+                        name="subtask_plan_create",
+                        status="failed",
+                        reason=str(exc),
+                        data={"error": str(exc)},
+                    )
+
+                    self.workflow_registry.add_event(
+                        workflow=workflow,
+                        event_type="subtask_plan_create_failed",
+                        agent="subtask_manager",
+                        status="failed",
+                        summary="Subtask plan creation failed.",
+                        data={"error": str(exc)},
+                    )
+
             if planner_result.status != "success":
                 final_status = "failed"
                 reason = "Task breakdown failed."
+            elif subtask_creation_failed:
+                final_status = "failed"
+                reason = "Subtask plan creation failed."
             else:
                 final_status = "planned"
                 reason = (
@@ -567,6 +676,12 @@ class SafeExecutionLoop:
                 status=final_status,
                 reason=reason,
                 steps=steps,
+                subtask_plan_id=subtask_plan_id,
+                task_graph_id=task_graph_id,
+                root_task_id=root_task_id,
+                ready_node_ids=ready_node_ids,
+                future_subtask_ids=future_subtask_ids,
+                future_task_graph=future_task_graph,
             )
 
         except Exception as exc:
@@ -626,6 +741,10 @@ def print_human_result(result: ExecutionResult) -> None:
     print(f"Reason: {result.reason}")
     print(f"Report: {result.report_path}")
     print(f"Planner Report: {result.planner_report_path}")
+    print(f"Subtask Plan ID: {result.subtask_plan_id}")
+    print(f"Task Graph ID: {result.task_graph_id}")
+    print(f"Root Task ID: {result.root_task_id}")
+    print(f"Ready Nodes: {result.ready_node_ids}")
     print()
     print("Steps:")
 
@@ -635,6 +754,7 @@ def print_human_result(result: ExecutionResult) -> None:
     print()
     print("Future Extension Placeholders:")
     print(f"- Subtasks: {len(result.future_subtask_ids)}")
+    print(f"- Task graph status: {result.future_task_graph.get('status') if result.future_task_graph else None}")
     print(f"- Pointer records: {len(result.future_pointer_records)}")
     print(f"- Context chunks: {len(result.future_context_chunks)}")
     print(f"- Files touched: {len(result.files_touched)}")
