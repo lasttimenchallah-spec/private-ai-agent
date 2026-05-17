@@ -54,3 +54,7 @@ reports/research/*.md
 # Runtime workflow records
 workflows/generated/*.json
 workflows/registry.json
+
+# Runtime workflow records
+workflows/generated/*.json
+workflows/registry.json
