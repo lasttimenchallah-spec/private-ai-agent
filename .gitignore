@@ -59,3 +59,5 @@ workflows/registry.json
 workflows/generated/*.json
 workflows/registry.json
 reports/combined/execution_loop_*.json
+workflows/task_graphs/*.json
+workflows/task_graphs/registry.json
