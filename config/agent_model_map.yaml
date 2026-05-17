@@ -1,0 +1,88 @@
+agent_model_map:
+  default:
+    primary_profile: balanced_coder_current
+    fallback_profile: fast_coder_current
+
+  task_manager_agent:
+    primary_profile: planner_future
+    fallback_profile: balanced_coder_current
+
+  task_planner_agent:
+    primary_profile: planner_future
+    fallback_profile: balanced_coder_current
+
+  developer_agent:
+    primary_profile: deep_coder_future
+    fallback_profile: balanced_coder_current
+
+  orchestrator_agent:
+    primary_profile: planner_future
+    fallback_profile: balanced_coder_current
+
+  browser_driver_agent:
+    primary_profile: fast_coder_current
+    fallback_profile: balanced_coder_current
+
+  discovery_agent:
+    primary_profile: balanced_coder_current
+    fallback_profile: fast_coder_current
+
+  automation_agent:
+    primary_profile: balanced_coder_current
+    fallback_profile: fast_coder_current
+
+  anti_bot_agent:
+    primary_profile: security_reasoner_future
+    fallback_profile: balanced_coder_current
+
+  anti_bot_resilience_agent:
+    primary_profile: security_reasoner_future
+    fallback_profile: balanced_coder_current
+
+  vulnerability_agent:
+    primary_profile: security_reasoner_future
+    fallback_profile: balanced_coder_current
+
+  security_agent:
+    primary_profile: security_reasoner_future
+    fallback_profile: balanced_coder_current
+
+  research_agent:
+    primary_profile: external_api_future
+    fallback_profile: balanced_coder_current
+
+  infrastructure_agent:
+    primary_profile: balanced_coder_current
+    fallback_profile: fast_coder_current
+
+  report_agent:
+    primary_profile: report_writer_future
+    fallback_profile: balanced_coder_current
+
+  memory_agent:
+    primary_profile: fast_coder_current
+    fallback_profile: balanced_coder_current
+
+  filesystem_agent:
+    primary_profile: fast_coder_current
+    fallback_profile: balanced_coder_current
+
+  terminal_agent:
+    primary_profile: fast_coder_current
+    fallback_profile: balanced_coder_current
+
+  git_agent:
+    primary_profile: fast_coder_current
+    fallback_profile: balanced_coder_current
+
+  policy_agent:
+    primary_profile: balanced_coder_current
+    fallback_profile: fast_coder_current
+
+  approval_agent:
+    primary_profile: balanced_coder_current
+    fallback_profile: fast_coder_current
+
+  mcp_agent:
+    primary_profile: balanced_coder_current
+    fallback_profile: fast_coder_current

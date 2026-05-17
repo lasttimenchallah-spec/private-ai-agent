@@ -1,0 +1,153 @@
+model_registry:
+  selection_policy:
+    require_user_choice_before_task: true
+    supported_modes:
+      - auto
+      - manual
+
+  default_profile: balanced_coder_current
+  fallback_profile: fast_coder_current
+
+  profiles:
+    fast_coder_current:
+      provider: ollama
+      backend_type: ollama
+      model: qwen2.5-coder:7b
+      endpoint: http://localhost:11434
+      enabled: true
+      description: Current fast local coding model for quick tasks.
+      replace_later: true
+      context_window: 4096
+      stream: false
+      options:
+        num_ctx: 4096
+        num_predict: 1024
+        temperature: 0.2
+
+    balanced_coder_current:
+      provider: ollama
+      backend_type: ollama
+      model: qwen2.5-coder:32b
+      endpoint: http://localhost:11434
+      enabled: true
+      description: Current stronger local coding model for development planning.
+      replace_later: true
+      context_window: 8192
+      stream: true
+      options:
+        num_ctx: 8192
+        num_predict: 4096
+        temperature: 0.2
+
+    deep_coder_future:
+      provider: configurable
+      backend_type: unset
+      model: unset
+      endpoint: unset
+      enabled: false
+      description: Placeholder for future large-context coding model.
+      replace_later: true
+      context_window: 32768
+      stream: true
+      options:
+        max_tokens: 8192
+        temperature: 0.2
+
+    planner_future:
+      provider: configurable
+      backend_type: unset
+      model: unset
+      endpoint: unset
+      enabled: false
+      description: Placeholder for future planning/reasoning model.
+      replace_later: true
+      context_window: 32768
+      stream: true
+      options:
+        max_tokens: 8192
+        temperature: 0.2
+
+    security_reasoner_future:
+      provider: configurable
+      backend_type: unset
+      model: unset
+      endpoint: unset
+      enabled: false
+      description: Placeholder for future security reasoning model.
+      replace_later: true
+      context_window: 32768
+      stream: true
+      options:
+        max_tokens: 8192
+        temperature: 0.2
+
+    report_writer_future:
+      provider: configurable
+      backend_type: unset
+      model: unset
+      endpoint: unset
+      enabled: false
+      description: Placeholder for future report/writing model.
+      replace_later: true
+      context_window: 32768
+      stream: true
+      options:
+        max_tokens: 8192
+        temperature: 0.2
+
+    vllm_large_context_future:
+      provider: vllm
+      backend_type: openai_compatible
+      model: unset
+      endpoint: http://localhost:8000/v1
+      enabled: false
+      description: Placeholder for future vLLM large-context open-weight model.
+      replace_later: true
+      context_window: 65536
+      stream: true
+      options:
+        max_tokens: 8192
+        temperature: 0.2
+
+    transformers_local_future:
+      provider: transformers
+      backend_type: transformers
+      model: unset
+      model_path: unset
+      endpoint: local
+      enabled: false
+      description: Placeholder for future Hugging Face / Transformers local model.
+      replace_later: true
+      context_window: 32768
+      stream: true
+      options:
+        max_new_tokens: 8192
+        temperature: 0.2
+
+    llama_cpp_future:
+      provider: llama_cpp
+      backend_type: openai_compatible
+      model: unset
+      endpoint: http://localhost:8080/v1
+      enabled: false
+      description: Placeholder for future llama.cpp OpenAI-compatible server.
+      replace_later: true
+      context_window: 32768
+      stream: true
+      options:
+        max_tokens: 8192
+        temperature: 0.2
+
+    external_api_future:
+      provider: external
+      backend_type: openai_compatible
+      model: unset
+      endpoint: unset
+      enabled: false
+      description: Placeholder for optional external model API.
+      replace_later: true
+      context_window: 128000
+      stream: true
+      options:
+        max_tokens: 8192
+        temperature: 0.2

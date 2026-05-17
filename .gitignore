@@ -50,3 +50,7 @@ reports/automation/*.md
 reports/combined/*.md
 reports/infrastructure/*.md
 reports/research/*.md
+
+# Runtime workflow records
+workflows/generated/*.json
+workflows/registry.json
