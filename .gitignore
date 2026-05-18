@@ -63,3 +63,4 @@ workflows/task_graphs/*.json
 workflows/task_graphs/registry.json
 workflows/pointers/*.json
 workflows/pointers/registry.json
+reports/agent_strategies/*.json
