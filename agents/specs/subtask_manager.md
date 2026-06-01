@@ -66,3 +66,19 @@ The Subtask Manager will later connect to:
 Small-context models cannot reliably hold an entire large project and a big task
 in one prompt. Subtasks let the platform divide work into smaller pieces that
 can be planned, routed, validated, and resumed independently.
+
+
+## Agent-Specific Strategy Support
+
+The Subtask Manager can use the Agent Strategy Registry.
+
+When an agent name is provided, the Subtask Manager should create subtasks from that agent's strategy instead of using the generic default template.
+
+Examples:
+
+- developer_agent creates coding, mapping, patch-design, validation, and reporting subtasks.
+- security_agent creates scope, control-mapping, safe-check planning, and remediation subtasks.
+- anti_bot_resilience_agent creates defensive token, session, rate-limit, and backend-validation subtasks.
+- terminal_agent creates command-intent, policy-check, and output-summary subtasks.
+
+This keeps global task tracking separate from agent-specific planning logic.

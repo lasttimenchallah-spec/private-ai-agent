@@ -64,3 +64,5 @@ workflows/task_graphs/registry.json
 workflows/pointers/*.json
 workflows/pointers/registry.json
 reports/agent_strategies/*.json
+*.bak_step24g
+*.bak_step24g_fix

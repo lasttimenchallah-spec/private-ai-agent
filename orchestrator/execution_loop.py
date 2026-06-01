@@ -551,7 +551,8 @@ class SafeExecutionLoop:
                         project_path=project_path,
                         task=task,
                         task_breakdown_report_path=planner_report_path,
-                        strategy="manual_structured",
+                        agent_name="task_planner_agent",
+                        strategy="agent_strategy",
                     )
 
                     task_graph = self.subtask_manager.create_graph_from_plan(

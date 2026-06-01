@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from orchestrator.agent_strategy_registry import AgentStrategyRegistry
 from orchestrator.task_graph import (
     TASK_GRAPHS_DIR,
     TaskGraph,
@@ -30,6 +31,8 @@ class SubtaskPlan:
     graph_id: str
     root_task_id: str
     strategy: str
+    agent_name: str | None
+    agent_strategy_summary: dict[str, Any]
     subtasks: list[dict[str, Any]]
     created_at: str
 
@@ -46,9 +49,11 @@ class SubtaskManager:
         self,
         task_graph: TaskGraph | None = None,
         storage_dir: Path | None = None,
+        agent_strategy_registry: AgentStrategyRegistry | None = None,
     ) -> None:
         self.task_graph = task_graph or TaskGraph(storage_dir=storage_dir)
         self.storage_dir = storage_dir or TASK_GRAPHS_DIR
+        self.agent_strategy_registry = agent_strategy_registry or AgentStrategyRegistry()
 
     def create_initial_plan(
         self,
@@ -56,15 +61,36 @@ class SubtaskManager:
         project_path: str,
         task: str,
         task_breakdown_report_path: str | None = None,
+        agent_name: str | None = None,
         strategy: str = "manual_structured",
     ) -> SubtaskPlan:
         root_task_id = new_root_task_id()
-        subtasks = self.suggest_subtasks_from_text(task)
+        effective_agent_name = agent_name
+
+        if effective_agent_name:
+            subtasks = self.agent_strategy_registry.suggest_subtasks(
+                agent_name=effective_agent_name,
+                task=task,
+                workflow_id=workflow_id,
+                project_path=project_path,
+            )
+            agent_strategy_summary = self.agent_strategy_registry.summarize_strategy(
+                effective_agent_name
+            )
+        else:
+            subtasks = self.suggest_subtasks_from_text(task)
+            agent_strategy_summary = {
+                "agent_name": None,
+                "source": "generic_subtask_manager_default",
+                "subtask_template_count": len(subtasks),
+            }
 
         shared_context = {
             "project_path": project_path,
             "source_task": task,
             "task_breakdown_report_path": task_breakdown_report_path,
+            "agent_name": effective_agent_name,
+            "agent_strategy_summary": agent_strategy_summary,
         }
 
         for subtask in subtasks:
@@ -314,6 +340,8 @@ class SubtaskManager:
             "graph_id": plan.graph_id,
             "root_task_id": plan.root_task_id,
             "strategy": plan.strategy,
+            "agent_name": plan.agent_name,
+            "agent_strategy_summary": plan.agent_strategy_summary,
             "subtask_count": len(plan.subtasks),
             "agent_counts": agent_counts,
             "task_type_counts": task_type_counts,
@@ -332,6 +360,8 @@ class SubtaskManager:
 
     def load_plan(self, plan_id: str) -> SubtaskPlan:
         data = json.loads(self._plan_path(plan_id).read_text(encoding="utf-8"))
+        data.setdefault("agent_name", None)
+        data.setdefault("agent_strategy_summary", {})
         return SubtaskPlan(**data)
 
     def _plan_path(self, plan_id: str) -> Path:
@@ -370,24 +400,54 @@ class SubtaskManager:
 
 def _demo() -> None:
     manager = SubtaskManager()
-    plan = manager.create_initial_plan(
-        workflow_id="workflow_demo",
+
+    developer_plan = manager.create_initial_plan(
+        workflow_id="workflow_demo_developer",
         project_path="/workspace/private-ai-agent",
-        task="Plan the next efficient implementation step for the private AI agent platform.",
+        task="Add task-level model routing.",
+        agent_name="developer_agent",
+        strategy="agent_strategy",
     )
-    graph = manager.create_graph_from_plan(
-        plan=plan,
+    developer_graph = manager.create_graph_from_plan(
+        plan=developer_plan,
         project_path="/workspace/private-ai-agent",
     )
-    summary = manager.summarize_plan(plan)
+    developer_summary = manager.summarize_plan(developer_plan)
+
+    security_plan = manager.create_initial_plan(
+        workflow_id="workflow_demo_security",
+        project_path="/workspace/private-ai-agent",
+        task="Plan a defensive security validation workflow.",
+        agent_name="security_agent",
+        strategy="agent_strategy",
+    )
+    security_summary = manager.summarize_plan(security_plan)
+
+    antibot_plan = manager.create_initial_plan(
+        workflow_id="workflow_demo_antibot_resilience",
+        project_path="/workspace/private-ai-agent",
+        task="Plan defensive anti-bot backend validation checks.",
+        agent_name="anti_bot_resilience_agent",
+        strategy="agent_strategy",
+    )
+    antibot_summary = manager.summarize_plan(antibot_plan)
 
     print("=== SUBTASK MANAGER DEMO ===")
-    print(f"Plan ID: {plan.plan_id}")
-    print(f"Plan path: {manager.save_plan(plan)}")
-    print(f"Graph ID: {graph.graph_id}")
-    print(f"Graph path: {manager.task_graph.save_graph(graph)}")
-    print(f"Subtasks: {len(plan.subtasks)}")
-    print(f"Validation errors: {len(summary['validation_errors'])}")
+    print(f"Developer Plan ID: {developer_plan.plan_id}")
+    print(f"Developer Agent: {developer_plan.agent_name}")
+    print(f"Developer Graph ID: {developer_graph.graph_id}")
+    print(f"Developer Subtasks: {len(developer_plan.subtasks)}")
+    print(f"Developer Validation errors: {len(developer_summary['validation_errors'])}")
+    print()
+    print(f"Security Plan ID: {security_plan.plan_id}")
+    print(f"Security Agent: {security_plan.agent_name}")
+    print(f"Security Subtasks: {len(security_plan.subtasks)}")
+    print(f"Security Validation errors: {len(security_summary['validation_errors'])}")
+    print()
+    print(f"Anti-Bot Resilience Plan ID: {antibot_plan.plan_id}")
+    print(f"Anti-Bot Resilience Agent: {antibot_plan.agent_name}")
+    print(f"Anti-Bot Resilience Subtasks: {len(antibot_plan.subtasks)}")
+    print(f"Anti-Bot Resilience Validation errors: {len(antibot_summary['validation_errors'])}")
 
 
 if __name__ == "__main__":
